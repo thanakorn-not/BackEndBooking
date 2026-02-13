@@ -1,0 +1,65 @@
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  admin
+}
+
+enum BookStatus {
+  available
+  borrowed
+}
+
+
+model Member {
+  member_id Int         @id @default(autoincrement())
+  username  String      @unique
+  password  String
+  full_name String
+  role      Role        @default(user)
+  Borrowing Borrowing[]
+
+  @@map("member")
+}
+
+model BookType {
+  book_type_id   Int    @id @default(autoincrement())
+  book_type_name String
+  Books          Books[]
+
+  @@map("booktype")
+}
+
+model Books {
+  book_id      Int        @id @default(autoincrement())
+  title        String
+  author       String
+  status       String     @default("available")
+  book_type_id Int?
+  BookType     BookType?  @relation(fields: [book_type_id], references: [book_type_id])
+  Borrowing    Borrowing[]
+
+  @@map("books")
+}
+
+model Borrowing {
+  borrow_id   Int       @id @default(autoincrement())
+  member_id   Int
+  book_id     Int
+  borrow_date DateTime  @default(now())
+  return_date DateTime?
+
+  Member Member @relation(fields: [member_id], references: [member_id])
+  Book   Books  @relation(fields: [book_id], references: [book_id])
+
+  @@map("borrowing")
+}
